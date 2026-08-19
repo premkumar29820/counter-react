@@ -1,12 +1,25 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
 :root {
-  --bg-deep: #150F27;
-  --bg-panel: #1E1638;
+  --bg-deep: #0D0818;
+  --bg-panel: rgba(30, 22, 56, 0.55);
+  --panel-border: rgba(182, 255, 60, 0.12);
   --score: #FF4D6D;
   --score-glow: rgba(255, 77, 109, 0.45);
   --accent: #B6FF3C;
   --accent-dark: #8FE000;
+  --core: #7C5CFC;
+  --core-glow: rgba(124, 92, 252, 0.5);
   --text-soft: #C9C2E0;
   --text-bright: #FDFCFF;
+
+  --inc-glow: rgba(182, 255, 60, 0.18);
+  --dec-glow: rgba(255, 77, 109, 0.18);
+  --reset-glow: rgba(124, 92, 252, 0.16);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
@@ -17,42 +30,162 @@ body {
   justify-content: center;
   background: var(--bg-deep);
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(182, 255, 60, 0.08), transparent 60%),
+    radial-gradient(circle at 50% 0%, rgba(124, 92, 252, 0.10), transparent 60%),
     radial-gradient(circle at 50% 100%, rgba(255, 77, 109, 0.10), transparent 55%);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-size: 140% 140%;
+  background-position: 50% 50%;
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  transition: background-color 0.6s ease, background-image 0.6s ease;
+  overflow: hidden;
+}
+
+/* faint drifting grain/atmosphere behind the card */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 26px 26px;
+  animation: drift 60s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-26px, -26px, 0); }
+}
+
+/* Background reacts to the last counter action */
+body.state-increment {
+  background-image:
+    radial-gradient(circle at 50% 0%, var(--inc-glow), transparent 60%),
+    radial-gradient(circle at 50% 100%, rgba(255, 77, 109, 0.06), transparent 55%);
+}
+
+body.state-decrement {
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(124, 92, 252, 0.06), transparent 60%),
+    radial-gradient(circle at 50% 100%, var(--dec-glow), transparent 55%);
+}
+
+body.state-reset {
+  background-image:
+    radial-gradient(circle at 50% 0%, var(--reset-glow), transparent 60%),
+    radial-gradient(circle at 50% 100%, var(--reset-glow), transparent 55%);
 }
 
 .container {
+  position: relative;
   text-align: center;
-  margin-top: 0;
-  padding: 48px 56px;
+  padding: 52px 56px 44px;
   background: var(--bg-panel);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 24px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--panel-border);
+  border-radius: 28px;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
 h1 {
   color: var(--text-soft);
-  font-size: 28px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.32em;
   text-transform: uppercase;
-  margin: 0 0 8px;
+  margin: 0 0 28px;
+  opacity: 0.75;
+}
+
+/* --- HUD gauge: the signature element --- */
+.gauge {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gauge svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.gauge-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 6;
+}
+
+.gauge-progress {
+  fill: none;
+  stroke: var(--core);
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 10px var(--core-glow));
+  transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease, filter 0.4s ease;
+}
+
+body.state-increment .gauge-progress {
+  stroke: var(--accent);
+  filter: drop-shadow(0 0 12px rgba(182, 255, 60, 0.55));
+}
+
+body.state-decrement .gauge-progress {
+  stroke: var(--score);
+  filter: drop-shadow(0 0 12px var(--score-glow));
+}
+
+body.state-reset .gauge-progress {
+  stroke: var(--core);
+  filter: drop-shadow(0 0 12px var(--core-glow));
 }
 
 h2 {
-  font-family: "SF Mono", "Courier New", monospace;
-  font-size: 72px;
+  font-family: 'Space Mono', "SF Mono", "Courier New", monospace;
+  font-size: 64px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: var(--score);
   text-shadow: 0 0 24px var(--score-glow);
-  margin: 16px 0;
+  margin: 0;
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+  font-variant-numeric: tabular-nums;
+}
+
+body.state-increment h2 {
+  color: var(--accent);
+  text-shadow: 0 0 24px rgba(182, 255, 60, 0.45);
+}
+
+body.state-decrement h2 {
+  color: var(--score);
+  text-shadow: 0 0 24px var(--score-glow);
+}
+
+body.state-reset h2 {
+  color: var(--text-bright);
+  text-shadow: 0 0 24px var(--core-glow);
+}
+
+/* GIF that takes over the centre of the gauge when the "below zero" message fires */
+.gauge-gif {
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+  animation: shake 0.4s ease;
 }
 
 .buttons {
-  margin-top: 28px;
+  margin-top: 32px;
   display: flex;
   gap: 12px;
   justify-content: center;
@@ -60,20 +193,36 @@ h2 {
 }
 
 button {
-  padding: 12px 26px;
-  font-size: 16px;
-  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 76px;
+  padding: 12px 20px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
-  border: none;
-  border-radius: 999px;
+  border: 1px solid transparent;
+  border-radius: 16px;
   background: var(--accent);
   color: #10240a;
-  transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+button .glyph {
+  font-family: 'Space Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 button:hover {
   background: var(--accent-dark);
   box-shadow: 0 0 0 4px rgba(182, 255, 60, 0.15);
+  transform: translateY(-1px);
 }
 
 button:active {
@@ -85,22 +234,91 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
+button.decrement {
+  background: transparent;
+  color: var(--score);
+  border-color: rgba(255, 77, 109, 0.35);
+}
+
+button.decrement:hover {
+  background: rgba(255, 77, 109, 0.1);
+  box-shadow: 0 0 0 4px rgba(255, 77, 109, 0.12);
+}
+
+button.reset {
+  background: transparent;
+  color: var(--text-soft);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+button.reset:hover {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+}
+
+.message-wrap {
+  min-height: 0;
+  overflow: hidden;
+  transition: min-height 0.3s ease;
+}
+
+.message-wrap.active {
+  min-height: 30px;
+}
+
 .message {
   display: block;
   margin-top: 24px;
   color: var(--text-bright);
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.02em;
+  animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
 }
 
 @media (max-width: 480px) {
   .container {
-    padding: 36px 28px;
+    padding: 40px 28px 34px;
     margin: 0 16px;
   }
 
+  .gauge {
+    width: 180px;
+    height: 180px;
+  }
+
   h2 {
-    font-size: 56px;
+    font-size: 52px;
+  }
+
+  .gauge-gif {
+    width: 140px;
+    height: 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+
+  .message {
+    animation: none;
+  }
+
+  .gauge-gif {
+    animation: none;
+  }
+
+  .gauge-progress {
+    transition: none;
   }
 }
